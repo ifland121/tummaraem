@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตำมาเรียม</title>
+
+<style>
+body {font-family:sans-serif;margin:0;background:#fff;}
+.header {background:#ff4d6d;color:#fff;padding:15px;text-align:center;font-size:20px;}
+.menu {display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee;}
+.qty {display:flex;align-items:center;}
+.qty button {width:30px;height:30px;border:none;background:#ff4d6d;color:#fff;border-radius:50%;}
+.cart-btn {
+  position:fixed;bottom:20px;right:20px;
+  background:#ff4d6d;color:#fff;padding:15px;
+  border-radius:50px;
+}
+.page{display:none;}
+.active{display:block;}
+.input{width:100%;padding:10px;margin:5px 0;}
+</style>
+</head>
+
+<body>
+
+<!-- หน้าเมนู -->
+<div id="menuPage" class="page active">
+  <div class="header">🌶️ ตำมาเรียม</div>
+  <div id="menuList"></div>
+  <div class="cart-btn" onclick="goCart()">🛒 (<span id="count">0</span>)</div>
+</div>
+
+<!-- หน้าตะกร้า -->
+<div id="cartPage" class="page">
+  <div class="header">🧾 สรุปออเดอร์</div>
+
+  <div style="padding:10px;">
+    <input class="input" id="table" placeholder="เลขโต๊ะ">
+  </div>
+
+  <div id="cartList" style="padding:10px;"></div>
+  <h3 id="total" style="padding:10px;"></h3>
+
+  <div style="padding:10px;">
+    <button onclick="back()">⬅ กลับ</button>
+    <button onclick="confirmOrder()">ยืนยันออเดอร์</button>
+  </div>
+</div>
+
+<script>
+const menuData = [
+{name:"ตำมาเรียม",price:299},
+{name:"ตำทะเลเดือด",price:299},
+{name:"ตำเกาเหลารวม",price:199},
+{name:"ตำปูไข่ดอง",price:299},
+{name:"ตำหอยโข่งนา",price:299},
+{name:"ตำ 3 สหาย",price:299},
+{name:"ตำ 3 เกลอ",price:299},
+{name:"ตำจ้าวสมุทร",price:399},
+{name:"ตำเกาเหลาขาไก่",price:149},
+{name:"ตำเกาเหลาแซลม่อน",price:299},
+{name:"ตำเกาเหลากั้ง",price:179},
+{name:"ตำเกาเหลาหอยแครง",price:479},
+{name:"ตำเกาเหลาปูม้า",price:179},
+{name:"ตำเกาเหลากุ้งสด",price:179},
+{name:"ยำปูแป้น",price:179},
+{name:"ตำเกาเหลาหมูยอ",price:149},
+{name:"ตำถาดหอยแครง",price:179},
+{name:"ตำถาดปูม้า",price:179},
+{name:"ตำถาดกุ้งสด",price:179},
+{name:"ตำถาดหมูยอ",price:149},
+{name:"ตำถาดปูปลาร้า",price:119},
+];
+
+let cart = [];
+
+const menuList = document.getElementById("menuList");
+
+// สร้างเมนู
+menuData.forEach((item,i)=>{
+  let div=document.createElement("div");
+  div.className="menu";
+  div.innerHTML=`
+    <div>${item.name}<br><small>${item.price}฿</small></div>
+    <div class="qty">
+      <button onclick="minus(${i})">-</button>
+      <span id="q${i}" style="margin:0 8px;">0</span>
+      <button onclick="add(${i})">+</button>
+    </div>
+  `;
+  menuList.appendChild(div);
+});
+
+function add(i){
+  cart.push({
+    name: menuData[i].name,
+    price: menuData[i].price,
+    plara: false,
+    spicy: "",
+    note: ""
+  });
+  update();
+}
+
+function minus(i){
+  let index = cart.findIndex(x => x.name === menuData[i].name);
+  if(index > -1) cart.splice(index,1);
+  update();
+}
+
+function update(){
+  let count = cart.length;
+  document.getElementById("count").innerText = count;
+
+  menuData.forEach((item,i)=>{
+    let qty = cart.filter(x=>x.name===item.name).length;
+    document.getElementById("q"+i).innerText = qty;
+  });
+}
+
+function goCart(){
+  document.getElementById("menuPage").classList.remove("active");
+  document.getElementById("cartPage").classList.add("active");
+
+  let list = document.getElementById("cartList");
+  list.innerHTML = "";
+  let total = 0;
+
+  cart.forEach((item,index)=>{
+    total += item.price;
+
+    list.innerHTML += `
+    <div style="border-bottom:1px solid #eee; padding:10px;">
+      <b>${item.name} (${item.price}฿)</b><br>
+
+      <label>
+        <input type="checkbox"
+        onchange="cart[${index}].plara=this.checked">
+        ใส่ปลาร้า
+      </label><br>
+
+      เผ็ด:
+      <select onchange="cart[${index}].spicy=this.value">
+        <option value="">เลือก</option>
+        <option>เผ็ดน้อย</option>
+        <option>เผ็ดกลาง</option>
+        <option>เผ็ดมาก</option>
+      </select><br>
+
+      <input placeholder="หมายเหตุ"
+      onchange="cart[${index}].note=this.value"
+      style="width:100%;margin-top:5px;">
+    </div>
+    `;
+  });
+
+  document.getElementById("total").innerText="รวม: "+total+" บาท";
+}
+
+function back(){
+  document.getElementById("cartPage").classList.remove("active");
+  document.getElementById("menuPage").classList.add("active");
+}
+
+function confirmOrder(){
+  let table=document.getElementById("table").value;
+  if(!table){
+    alert("กรอกเลขโต๊ะก่อน!");
+    return;
+  }
+
+  let text = `โต๊ะ: ${table}\n\n`;
+
+  cart.forEach((item,i)=>{
+    text += `- ${item.name}\n`;
+    text += `  ${item.plara ? "ใส่ปลาร้า":"ไม่ใส่ปลาร้า"}\n`;
+    text += `  ${item.spicy || "ไม่เลือกระดับเผ็ด"}\n`;
+    if(item.note) text += `  หมายเหตุ: ${item.note}\n`;
+  });
+
+  alert(text);
+  location.reload();
+}
+</script>
+
+</body>
+</html>
